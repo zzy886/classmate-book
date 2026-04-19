@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 班级同学录</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #111827;
+            --fg-primary: #f0f4f8;
+            --fg-secondary: #94a3b8;
+            --accent: #f59e0b;
+            --accent-glow: rgba(245, 158, 11, 0.3);
+            --card-bg: rgba(17, 24, 39, 0.8);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-primary);
+            color: var(--fg-primary);
+            min-height: 100vh;
+            line-height: 1.8;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            background: rgba(10, 15, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 0.6rem 1.2rem;
+            color: var(--fg-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--fg-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: var(--accent);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 1px;
+        }
+
+        /* 背景效果 */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* 主内容 */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            padding-top: 100px;
+            min-height: 100vh;
+        }
+
+        /* Hero区域 */
+        .hero-section {
+            padding: 4rem 2rem;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--fg-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards 0.2s;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 内容卡片 */
+        .content-card {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards 0.4s;
+        }
+
+        .card-inner {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+        }
+
+        .section-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .intro-text {
+            color: var(--fg-secondary);
+            font-size: 1rem;
+            white-space: pre-line;
+        }
+
+        .intro-text p {
+            margin-bottom: 1rem;
+        }
+
+        /* 开发者信息 */
+        .developer-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .developer-card {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .developer-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, #d97706 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--bg-primary);
+            flex-shrink: 0;
+        }
+
+        .developer-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .developer-info p {
+            color: var(--fg-secondary);
+            font-size: 0.9rem;
+        }
+
+        .developer-info .contact {
+            margin-top: 0.5rem;
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        /* 统计区域 */
+        .stats-section {
+            max-width: 800px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards 0.6s;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .stat-number {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--fg-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* 页脚 */
+        .page-footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--fg-secondary);
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* 移动端导航 */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--fg-primary);
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: rgba(10, 15, 26, 0.98);
+                flex-direction: column;
+                padding: 1rem;
+                border-bottom: 1px solid var(--border);
+                transform: translateY(-100%);
+                opacity: 0;
+                pointer-events: none;
+                transition: all 0.3s ease;
+            }
+
+            .nav-links.open {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .nav-link {
+                padding: 1rem;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-inner {
+                padding: 2rem 1.5rem;
+            }
+
+            .developer-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景图案 -->
+    <div class="bg-pattern"></div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="intro.html" class="nav-brand">班级同学录</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+        <div class="nav-links" id="navLinks">
+            <a href="intro.html" class="nav-link active">关于我们</a>
+            <a href="classmates.html" class="nav-link">同学录</a>
+            <a href="album.html" class="nav-link">班级相册</a>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+        <section class="hero-section">
+            <h1 class="hero-title" id="introTitle">关于这个同学录</h1>
+            <p class="hero-subtitle">记录我们的青春岁月，珍藏每一个美好的瞬间</p>
+        </section>
+
+        <div class="content-card">
+            <div class="card-inner">
+                <h2 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                    开发初衷
+                </h2>
+                <div class="intro-text" id="introContent">
+                    <p>这是我们班级专属的同学录网站，记录着每一位同学的信息和我们共同的美好回忆。</p>
+                    <p>这个网站由热爱编程的班长开发，希望能够为我们的班级留下珍贵的数字记忆。</p>
+                </div>
+
+                <div class="developer-section">
+                    <h2 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        开发者信息
+                    </h2>
+                    <div class="developer-card">
+                        <div class="developer-avatar" id="devAvatar">班</div>
+                        <div class="developer-info">
+                            <h3 id="devName">班长</h3>
+                            <p id="devBio">一个热爱编程和设计的普通学生</p>
+                            <p class="contact" id="devContact">admin@example.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="studentCount">0</div>
+                    <div class="stat-label">位同学</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="albumCount">0</div>
+                    <div class="stat-label">个相册</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="photoCount">0</div>
+                    <div class="stat-label">张照片</div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="page-footer" id="footerText">
+            Copyright 2024 班级同学录
+        </footer>
+    </main>
+
+    <script>
+        const API_BASE = 'api/api.php';
+
+        // 移动端菜单
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+        });
+
+        // 加载引言页内容
+        async function loadIntro() {
+            try {
+                const [introRes, statsRes, configRes] = await Promise.all([
+                    fetch(`${API_BASE}?action=get_intro`),
+                    fetch(`${API_BASE}?action=get_stats`),
+                    fetch(`${API_BASE}?action=get_config`)
+                ]);
+
+                const intro = await introRes.json();
+                const stats = await statsRes.json();
+                const config = await configRes.json();
+
+                if (intro.success && intro.data) {
+                    document.getElementById('introTitle').textContent = intro.data.intro_title || '关于这个同学录';
+                    document.getElementById('introContent').innerHTML = `<p>${(intro.data.intro_content || '').replace(/\n/g, '</p><p>')}</p>`;
+                    document.getElementById('devName').textContent = intro.data.intro_developer || '班长';
+                    document.getElementById('devAvatar').textContent = (intro.data.intro_developer || '班').charAt(0);
+                    document.getElementById('devBio').textContent = intro.data.intro_developer_bio || '';
+                    document.getElementById('devContact').textContent = intro.data.intro_contact || '';
+                }
+
+                if (stats.success && stats.data) {
+                    animateNumber('studentCount', stats.data.student_count || 0);
+                    animateNumber('albumCount', stats.data.album_count || 0);
+                    animateNumber('photoCount', stats.data.photo_count || 0);
+                }
+
+                if (config.success && config.data) {
+                    document.getElementById('footerText').textContent = config.data.site_footer || 'Copyright 2024 班级同学录';
+                }
+            } catch (error) {
+                console.error('加载数据失败:', error);
+            }
+        }
+
+        // 数字动画
+        function animateNumber(elementId, target) {
+            const element = document.getElementById(elementId);
+            const duration = 1500;
+            const start = 0;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(start + (target - start) * easeProgress);
+                element.textContent = current;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // 检查访问权限
+        function checkAccess() {
+            const token = sessionStorage.getItem('access_token');
+            if (!token) {
+                // 允许浏览，但不显示敏感信息
+                console.log('未登录访问');
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAccess();
+            loadIntro();
+        });
+    </script>
+</body>
+</html>

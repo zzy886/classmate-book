@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级相册 - 班级同学录</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Pannellum 360全景库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #111827;
+            --fg-primary: #f0f4f8;
+            --fg-secondary: #94a3b8;
+            --accent: #f59e0b;
+            --accent-glow: rgba(245, 158, 11, 0.3);
+            --card-bg: rgba(17, 24, 39, 0.8);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-primary);
+            color: var(--fg-primary);
+            min-height: 100vh;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            background: rgba(10, 15, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 0.6rem 1.2rem;
+            color: var(--fg-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--fg-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: var(--accent);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        /* 背景 */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: 
+                radial-gradient(circle at 20% 60%, rgba(245, 158, 11, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 40%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+            pointer-events: none;
+        }
+
+        /* 主内容 */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            padding: 100px 2rem 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--fg-secondary);
+            font-size: 1rem;
+        }
+
+        /* 相册标签 */
+        .album-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .album-tab {
+            padding: 0.7rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            color: var(--fg-secondary);
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .album-tab:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .album-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        /* 照片网格 */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .photo-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            aspect-ratio: 4/3;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+        }
+
+        .photo-card:hover .photo-overlay {
+            opacity: 1;
+        }
+
+        .photo-title {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* 360标识 */
+        .badge-360 {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(245, 158, 11, 0.9);
+            color: var(--bg-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        /* 模态框 - 普通图片 */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            background: var(--accent);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-nav:hover {
+            background: var(--accent);
+        }
+
+        .lightbox-prev { left: 2rem; }
+        .lightbox-next { right: 2rem; }
+
+        /* 360全景容器 */
+        .panorama-container {
+            width: 90vw;
+            height: 80vh;
+            max-width: 1400px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* 移动端菜单 */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--fg-primary);
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn { display: block; }
+
+            .nav-links {
+                position: fixed;
+                top: 60px;
+                left: 0;
+                right: 0;
+                background: rgba(10, 15, 26, 0.98);
+                flex-direction: column;
+                padding: 1rem;
+                transform: translateY(-100%);
+                opacity: 0;
+                pointer-events: none;
+                transition: all 0.3s ease;
+            }
+
+            .nav-links.open {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .photo-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .lightbox-nav {
+                width: 40px;
+                height: 40px;
+            }
+            .lightbox-prev { left: 1rem; }
+            .lightbox-next { right: 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="intro.html" class="nav-brand">班级同学录</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+        <div class="nav-links" id="navLinks">
+            <a href="intro.html" class="nav-link">关于我们</a>
+            <a href="classmates.html" class="nav-link">同学录</a>
+            <a href="album.html" class="nav-link active">班级相册</a>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+        <header class="page-header">
+            <h1 class="page-title">班级相册</h1>
+            <p class="page-subtitle">记录我们的美好时光</p>
+        </header>
+
+        <div class="album-tabs" id="albumTabs">
+            <button class="album-tab active" data-album="all">全部照片</button>
+            <!-- 动态加载相册分类 -->
+        </div>
+
+        <div class="photo-grid" id="photoGrid">
+            <!-- 动态加载照片 -->
+        </div>
+    </main>
+
+    <!-- 图片查看器 -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose" aria-label="关闭">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+        <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="上一张">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+        </button>
+        <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="下一张">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </button>
+        
+        <!-- 普通图片容器 -->
+        <img class="lightbox-img" id="lightboxImg" src="" alt="">
+        
+        <!-- 360全景容器 -->
+        <div class="panorama-container" id="panoramaContainer" style="display:none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'api/api.php';
+        let albums = [];
+        let photos = [];
+        let currentPhotoIndex = 0;
+        let panoramaViewer = null;
+
+        // DOM元素
+        const albumTabs = document.getElementById('albumTabs');
+        const photoGrid = document.getElementById('photoGrid');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const panoramaContainer = document.getElementById('panoramaContainer');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+
+        // 移动端菜单
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+        });
+
+        // 加载相册
+        async function loadAlbums() {
+            try {
+                const response = await fetch(`${API_BASE}?action=get_albums`);
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    albums = result.data;
+                    renderAlbumTabs();
+                }
+            } catch (error) {
+                console.error('加载相册失败:', error);
+            }
+        }
+
+        // 加载照片
+        async function loadPhotos(albumId = 0) {
+            try {
+                const url = albumId > 0 
+                    ? `${API_BASE}?action=get_photos&album_id=${albumId}`
+                    : `${API_BASE}?action=get_photos`;
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    photos = result.data;
+                    renderPhotos();
+                }
+            } catch (error) {
+                console.error('加载照片失败:', error);
+                photoGrid.innerHTML = '<p style="text-align:center;color:var(--fg-secondary);grid-column:1/-1;">暂无照片</p>';
+            }
+        }
+
+        // 渲染相册标签
+        function renderAlbumTabs() {
+            albums.forEach(album => {
+                const tab = document.createElement('button');
+                tab.className = 'album-tab';
+                tab.dataset.album = album.id;
+                tab.innerHTML = `${album.name}${album.type === 'panoramic' ? ' (360°)' : ''}`;
+                albumTabs.appendChild(tab);
+            });
+
+            // 绑定事件
+            document.querySelectorAll('.album-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.album-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    const albumId = tab.dataset.album;
+                    loadPhotos(albumId === 'all' ? 0 : parseInt(albumId));
+                });
+            });
+        }
+
+        // 渲染照片
+        function renderPhotos() {
+            if (photos.length === 0) {
+                photoGrid.innerHTML = '<p style="text-align:center;color:var(--fg-secondary);grid-column:1/-1;">暂无照片</p>';
+                return;
+            }
+
+            photoGrid.innerHTML = photos.map((photo, index) => `
+                <div class="photo-card" data-index="${index}" data-is360="${photo.is_360}">
+                    ${photo.is_360 ? `
+                        <span class="badge-360">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/>
+                                <path d="M2 12h20"/>
+                            </svg>
+                            360°
+                        </span>
+                    ` : ''}
+                    <img src="${photo.file_path}" alt="${photo.title || '班级照片'}" loading="lazy">
+                    <div class="photo-overlay">
+                        <span class="photo-title">${photo.title || '班级照片'}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 绑定点击事件
+            document.querySelectorAll('.photo-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    currentPhotoIndex = parseInt(card.dataset.index);
+                    openLightbox();
+                });
+            });
+        }
+
+        // 打开灯箱
+        function openLightbox() {
+            const photo = photos[currentPhotoIndex];
+            lightbox.classList.add('open');
+            document.body.style.overflow = 'hidden';
+
+            if (photo.is_360 == 1) {
+                // 360全景
+                lightboxImg.style.display = 'none';
+                panoramaContainer.style.display = 'block';
+                
+                if (panoramaViewer) {
+                    panoramaViewer.destroy();
+                }
+                
+                panoramaViewer = pannellum.viewer('panoramaContainer', {
+                    type: 'equirectangular',
+                    panorama: photo.file_path,
+                    autoLoad: true,
+                    compass: true,
+                    showFullscreenCtrl: true,
+                    showZoomCtrl: true
+                });
+            } else {
+                // 普通图片
+                panoramaContainer.style.display = 'none';
+                lightboxImg.style.display = 'block';
+                lightboxImg.src = photo.file_path;
+            }
+        }
+
+        // 关闭灯箱
+        function closeLightbox() {
+            lightbox.classList.remove('open');
+            document.body.style.overflow = '';
+            
+            if (panoramaViewer) {
+                panoramaViewer.destroy();
+                panoramaViewer = null;
+            }
+        }
+
+        // 上一张
+        function prevPhoto() {
+            currentPhotoIndex = (currentPhotoIndex - 1 + photos.length) % photos.length;
+            openLightbox();
+        }
+
+        // 下一张
+        function nextPhoto() {
+            currentPhotoIndex = (currentPhotoIndex + 1) % photos.length;
+            openLightbox();
+        }
+
+        // 事件绑定
+        document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+        document.getElementById('lightboxPrev').addEventListener('click', prevPhoto);
+        document.getElementById('lightboxNext').addEventListener('click', nextPhoto);
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // 键盘导航
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('open')) return;
+            
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') prevPhoto();
+            if (e.key === 'ArrowRight') nextPhoto();
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAlbums();
+            loadPhotos();
+        });
+    </script>
+</body>
+</html>
